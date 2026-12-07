@@ -29,7 +29,7 @@ from .api.exceptions import OctopusChargeError
 from .api.models import OnboardedChargePoint
 from .const import (
     CHARGING_METHODS,
-    CHARGING_STATES,
+    STREAM_STATES,
     DOMAIN,
     OPERATIONAL_STATES,
     STREAM_INITIAL_RECONNECT_DELAY_SECONDS,
@@ -237,7 +237,7 @@ class OctopusChargePowerMonitor:
         """Start/stop the stream to match the charger's operational state."""
         charge_point = self._coordinator.data.get(self._device_uuid)
         if charge_point is not None and charge_point.operationalState in (
-            CHARGING_STATES
+            STREAM_STATES
         ):
             if self._stream_task is None or self._stream_task.done():
                 _LOGGER.debug("Starting live power stream for %s", self._device_uuid)

@@ -257,6 +257,30 @@ async def test_live_power_streams_only_while_charging(
     assert hass.states.get(LIVE_POWER).state == "0"
 
 
+async def test_live_power_streams_under_smart_control(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    mock_client: AsyncMock,
+    stream: FakeStream,
+) -> None:
+    """On Intelligent Octopus Go the charger says SMART_CONTROL_SCHEDULED all
+    the while Octopus controls it, charging in a smart slot included."""
+    await update_charge_point(
+        hass, setup_integration, mock_client, operationalState="SMART_CONTROL_SCHEDULED"
+    )
+    stream.push(7.1)
+    await _yield()
+    await hass.async_block_till_done()
+
+    assert stream.connections == 1
+    assert hass.states.get(LIVE_POWER).state == "7.1"
+
+    await update_charge_point(
+        hass, setup_integration, mock_client, operationalState="UNPLUGGED"
+    )
+    assert hass.states.get(LIVE_POWER).state == "0"
+
+
 async def test_live_power_streams_straight_away_if_already_charging(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,

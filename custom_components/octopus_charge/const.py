@@ -56,6 +56,12 @@ OPERATIONAL_STATES = [
 ]
 CHARGING_STATES = ("CHARGING", "BOOST_CHARGING")
 BOOSTING_STATES = ("BOOST_CHARGING",)
+# States in which the charger may be drawing power, so the live power stream is
+# open. On Intelligent Octopus Go the charger reports SMART_CONTROL_SCHEDULED for
+# the whole time Octopus controls it - including while it charges at full power
+# in a smart slot - and never CHARGING, so it is streamed too; the stream itself
+# says 0kW (or no reading) when nothing is being drawn.
+STREAM_STATES = (*CHARGING_STATES, "SMART_CONTROL_SCHEDULED")
 
 CHARGING_METHODS = ["SCHEDULED", "ON_DEMAND"]
 
